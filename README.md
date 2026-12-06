@@ -1,4 +1,4 @@
-# QUAC v10.5.0 — Quick Astrometry for FITS Images
+# QUAC v11.0.0 — Quick Astrometry for FITS Images
 
 For the desktop GUI, see [QUAC Goose on the `quacgoose` branch](https://github.com/roccorollo/quick-astrometry/tree/quacgoose).
 
@@ -201,7 +201,7 @@ Residuals are observed minus reference in arcseconds. Radial RMS is the square r
 
 Plots reuse accepted matches without another catalogue query or fit. PNG creation works without a graphical display. At least one frame must solve and all requested pages must render before publication; `--overwrite` covers every output, but replacing multiple files is not one filesystem transaction.
 
-After publication, QUAC tries to open each PNG using `xdg-open` (Linux), `open` (macOS), or the Windows file handler without waiting for the viewer to close. A graphical session and configured viewer are needed to see a window; opener failures leave saved files and calibration exit status intact.
+Use `-g/--graphics` to save and open the diagnostics. It implies `-p`. After publication, QUAC tries to open each PNG using `xdg-open` (Linux), `open` (macOS), or the Windows file handler without waiting for the viewer to close. A graphical session and configured viewer are needed to see a window; opener failures leave saved files and calibration exit status intact.
 
 ## Limits
 

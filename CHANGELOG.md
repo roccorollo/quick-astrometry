@@ -1,5 +1,10 @@
 # Changelog
 
+## 11.0.0 — 2026-12-06
+
+- Separate diagnostic output from viewer launch. `-p/--plot` saves PNGs. `-g/--graphics` saves them and opens the default viewer. To keep automatic opening in existing CLI commands, add `-g`.
+- Report published diagnostic paths through the solve status for applications that display the PNGs themselves.
+
 ## 10.5.0 — 2026-11-24
 
 - Add IRSA as a UCAC5 fallback when all VizieR queries fail or when a VizieR response is empty. Preserve UCAC5 magnitude selection, astrometric quality cuts and propagation from J2015.0.
