@@ -1,5 +1,7 @@
 # QUAC v10.5.0 — Quick Astrometry for FITS Images
 
+For the desktop GUI, see [QUAC Goose on the `quacgoose` branch](https://github.com/roccorollo/quick-astrometry/tree/quacgoose).
+
 <p align="center">
   <img src="images/example_badpointing.png" 
     alt="Example of astrometry of a field with bad pointing" 
