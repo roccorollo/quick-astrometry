@@ -1,4 +1,4 @@
-# QUAC v10.4.0 — Quick Astrometry for FITS Images
+# QUAC v10.5.0 — Quick Astrometry for FITS Images
 
 <p align="center">
   <img src="images/example_badpointing.png" 
@@ -44,7 +44,7 @@ Terminal and plot reports show the solved image centre in HMS/DMS and field widt
 Plots use DejaVu Sans at 9, 13 and 15 points. The filename is emphasized over the QUAC heading; centre/FOV text uses the same size as the solution summary.
 The header places image information on the left and solution metadata on the right. Single-frame plots use a wider field and side-by-side residual graphs; multi-frame plots retain per-panel centre/FOV labels and the per-frame quality table.
 
-QUAC uses the same stellar FWHM procedure on native and binned images. Background boxes target 256 working pixels, shrinking on small images. A single segmentation supplies region areas; a rough width population sets the minimum candidate area, while smaller regions remain possible neighbours. Isolated candidates receive an elliptical-Gaussian fit after a separate local sky-plane estimate, using an analytical Jacobian. Up to 80 bright candidates are fitted; at least 12 accepted profiles are required. Isolation is checked against both preliminary and fitted widths, and cutouts can enlarge once when necessary. The image-derived width range is bounded by a 100-working-pixel safety limit and image size. See [source analysis](SOURCE_ANALYSIS.md) for assumptions and safeguards.
+QUAC uses the same stellar FWHM procedure on native and binned images. Background boxes target 256 working pixels, shrinking on small images. A single segmentation supplies region areas; a rough width population sets the minimum candidate area, while smaller regions remain possible neighbours. Isolated candidates receive an elliptical-Gaussian fit after a separate local sky-plane estimate, using an analytical Jacobian. Up to 80 bright candidates are fitted; at least 12 accepted profiles are required. Isolation is checked against both preliminary and fitted widths, and cutouts can enlarge once when necessary. The image-derived width range is bounded by a 100-working-pixel safety limit and image size.
 
 This is an approximate Gaussian width, not a precision PSF/seeing measurement. Non-Gaussian profiles, correlated noise and unresolved blends can affect it. QUAC tries 5 then 15 then 35 original-image pixels when estimation or matching fails. `--fwhm PIXELS` fixes the guess; `--nofwhm` skips estimation and tries 5 then 15 then 35. Bare `--fwhm` selects the default automatic mode and should follow the image path. Each guess is detected at most once per frame. Estimation requires no angular pixel scale and does not change orientation or catalogue radius.
 
@@ -99,7 +99,7 @@ Pointing reports and annotations retain the original explicit `-c` coordinates. 
 
 `--match pair` and `--match triangle` run only the selected strategy. Pair uses translation voting and stellar pairs. Triangle compares side-length ratios from the first 25 selected stars plus local-neighbour triangles. Selection follows brightness unless `--grid` is requested. Both retain shared refinement, TAN/SIP fitting, clipping, validation and flip handling.
 
-SCAMP is retained internally for research, tests and independent comparisons, but `--match scamp`, `--scamp-sources` and `--scamp-references` are disabled. Its [method and benchmark records](SCAMP_MATCHING.md) remain available.
+SCAMP is retained internally for research, tests and independent comparisons, but `--match scamp`, `--scamp-sources` and `--scamp-references` are disabled.
 
 `-c/--coordinates RA DEC` overrides the approximate field centre. Plain numbers are degrees; sexagesimal RA uses hours and Dec uses degrees. `-ps/--pixel-scale` (also `--scale`) is the initial scale in arcseconds per pixel. Matching refines this scale. Without `-ps` or an instrument preset, a header WCS or `PIXSCALE`/`SECPIX` can supply it; otherwise QUAC assumes **0.2 arcsec/pixel**, prints a prominent warning, and searches a wider scale range. Give `-ps` when you know the scale. An approximate centre is always needed.
 
@@ -135,7 +135,7 @@ The default catalogue is Gaia DR3 in RP with **12 ≤ RP < 20**. `-s/--survey` (
 
 AllWISE `-b` accepts W1/W2/W3/W4, with default ranges of 8–16, 7–15, 4–11, and 0–8 respectively. UCAC5 `-b` accepts G/R/J/H/Ks; its default bright limit is 8 in all bands, with faint limits of 16, 16, 15.8, 15.1, and 14.3. Gaia G/BP/RP, Pan-STARRS g/r/i/z/y, and 2MASS J/H/Ks band selection is unchanged; `K` is also accepted for `Ks`.
 
-Remote-service failures trigger automatic fallback: Gaia DR3 tries [ARI Heidelberg](https://gaia.ari.uni-heidelberg.de/tap.html) after ESA; 2MASS, AllWISE and UCAC5 try the configured VizieR server, then Harvard and Japan. 2MASS and AllWISE additionally try [IRSA](https://irsa.ipac.caltech.edu/docs/program_interface/TAP.html). Catalogue releases, magnitude limits and quality cuts are preserved; empty results and row-limit errors do not trigger another server. Pan-STARRS and GSC are unchanged. Each fallback is reported in the terminal.
+Gaia DR3 tries [ARI Heidelberg](https://gaia.ari.uni-heidelberg.de/tap.html) if ESA fails. 2MASS, AllWISE and UCAC5 try the configured VizieR server, then Harvard and Japan on query failure. All three can fall back to [IRSA](https://irsa.ipac.caltech.edu/docs/program_interface/TAP.html) if those queries fail. For UCAC5, an empty VizieR result also goes directly to IRSA. Catalogue releases, magnitude limits, quality cuts and row limits are preserved. Each fallback is reported in the terminal.
 
 AllWISE queries [VizieR II/328/allwise](https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/II/328?format=html&tex=true). It uses the recommended stationary `RAJ2000`/`DEJ2000` positions, not the motion-fit positions. Astrometric references require quality A in W1 and the selected band, no flagged artifacts or saturated pixels in those bands, no extended-source flag, one fitted component, no active deblending, and a finite error-ellipse semi-major axis of at most 0.3 arcsec. The [AllWISE apparent motions mix proper motion and parallax](https://irsa.ipac.caltech.edu/data/WISE/docs/release/AllWISE/expsup/sec2_1.html), so QUAC does not propagate them to the observing date. Optical/infrared source differences, blending, and uncorrected stellar motion can limit agreement with an optical image.
 
@@ -143,7 +143,7 @@ UCAC5 queries [VizieR I/340/ucac5](https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/
 
 GSC 3.3 queries the [MAST Guide Star Catalog service](https://outerspace.stsci.edu/spaces/MASTDATA/pages/176435487/Catalog+Access) with `CATALOG=GSC33` and accepts only rows classified as stars (`classification=0`) with finite coordinates and `mag`. The default cut is **12 ≤ mag < 20**; `-m` changes it. The service's `mag` is a preferred magnitude from potentially different passbands, so brightness ordering and cuts are approximate across sources; `-b` is unavailable. When an observation date exists, QUAC requests coordinates at that epoch from MAST. QUAC requests GSC33 explicitly, checks the CSV count and columns, and rejects responses that name a different GSC release. Queries reaching the 10,000-row cap are rejected; use `-m` or `-r` to narrow them.
 
-AllWISE, UCAC5, and 2MASS share VizieR transport and reject responses reaching the 10,000-row limit. Narrow `-m` or `-r` for dense fields. Cone searches select sources at their catalogue positions before any epoch propagation; very high proper-motion sources can cross a cone boundary between epochs.
+AllWISE, UCAC5, and 2MASS share VizieR and IRSA transports and reject responses reaching the 10,000-row limit. Narrow `-m` or `-r` for dense fields. Cone searches select sources at their catalogue positions before any epoch propagation; very high proper-motion sources can cross a cone boundary between epochs.
 
 Pan-STARRS queries the [MAST DR2 mean catalogue](https://catalogs.mast.stsci.edu/docs/panstarrs.html) using `raMean`/`decMean` positions corrected against [Gaia EDR3](https://archive.stsci.edu/contents/newsletters/july-2022/updated-astrometry-for-the-pan-starrs1-catalog). It accepts sources with the corrected-astrometry flag, at least three detections, the GOOD quality bit and no extended-source bit, band coverage, and suitable photometric and positional errors. The current limits are band `QfPerfect ≥ 0.85`, mean PSF magnitude error ≤ 0.3 mag, and each mean coordinate error ≤ 0.3 arcsec. With `DATE-OBS` or `MJD-OBS`, reliable [Pan-STARRS proper motions](https://outerspace.stsci.edu/spaces/PANSTARRS/pages/298812412/PS1%2BObjectThin%2Btable%2Bfields) are propagated from `epochMean` (MJD); `pmra` and `pmdec` are in mas/year, with `pmra` interpreted as μRA cos(Dec). QUAC requires the PM flag, no bad-PM flag, errors ≤ 2 mas/year on each axis, and propagation uncertainty ≤ 0.1 arcsec. Sources lacking a usable motion or observation date retain `raMean`/`decMean`.
 
@@ -204,23 +204,3 @@ After publication, QUAC tries to open each PNG using `xdg-open` (Linux), `open` 
 ## Limits
 
 The matcher needs enough reference stars near a trial field. With a supplied scale it allows roughly 25% initial **pixel-scale mismatch**, not a 25% pointing-error limit; the 0.2″/pixel fallback searches a wider scale range. Source detection uses a 5-sigma threshold. Sparse, blended, or nonstellar fields can prevent reliable FWHM estimation; crowded, saturated, nebulous, or strongly distorted images may require other tools.
-
-## Checks
-
-Run the offline CLI checks with `python -m unittest discover -s development/tests -p 'test_cli_options.py'`. The complete offline regression and plotting suite also requires `pytest` and can be run with `python -m pytest development/tests`.
-
-## Development and releases
-
-Edit **`development/quaclib/`**, the single source of truth; do not edit generated `quac.py`. The modules separate shared definitions, catalogues, FITS input, detection, geometry, pair/triangle/SCAMP matching, WCS fitting, output, plotting, orchestration and CLI. SCAMP remains internal and unavailable as a CLI strategy.
-
-```bash
-python -m development.quaclib --help                  # run the modular implementation
-python development/tools/build_standalone.py          # regenerate standalone quac.py
-python development/tools/build_standalone.py --check  # verify it matches the modules
-python development/tools/build_standalone.py --release dist  # generate folder and ZIP
-python -m pytest -q development/tests                 # standalone regression suite
-QUAC_TEST_FORM=modular python -m pytest -q development/tests  # same suite against modules
-```
-
-The builder uses only the Python standard library, preserves function bodies and orders explicit module dependencies. Releases include both editable sources and the standalone script; their curated contents are listed in `development/tools/release_files.txt`. Build verification checks reproducibility, isolated standalone execution and the pre-refactor algorithm baseline. Keep Python 3.10 and 3.12 checks for both forms.
-

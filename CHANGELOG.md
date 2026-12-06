@@ -1,5 +1,14 @@
 # Changelog
 
+## 10.5.0 — 2026-11-24
+
+- Add IRSA as a UCAC5 fallback when all VizieR queries fail or when a VizieR response is empty. Preserve UCAC5 magnitude selection, astrometric quality cuts and propagation from J2015.0.
+
+## 10.4.0 — 2026-11-04
+
+- Set baseline detection budgets to Gaia/AllWISE 100, Pan-STARRS 150 and other catalogues 80. Scale full-field budgets with shorter-side squared above 20 arcmin, rounding down to hundreds without dropping below baseline; explicit `-nd` overrides every stage. Raise retained source limits accordingly.
+- Seed large fields centrally at 20 arcmin, doubling the region on failure before a full-field trial. Preserve original coordinates, grid priority, cached detections, catalogue pools and pair-before-triangle pointing workflows. Reuse full-field TAN/SIP fitting and shared spatial-coverage checks; reject centrally confined large-field solutions. Pair/triangle construction caps remain bounded.
+
 ## 10.3.0 — 2026-11-04
 
 - Add automatic catalogue-service recovery: ESA Gaia DR3 → ARI; configured VizieR → Harvard → Japan; then IRSA for 2MASS and AllWISE. Preserve releases, magnitude cuts, quality selection, proper-motion handling, Gaia cache keys and row caps. Report attempted fallbacks and combined failures.
