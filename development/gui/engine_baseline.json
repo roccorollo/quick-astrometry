@@ -1,12 +1,12 @@
 {
-  "engine_version": "10.5.0",
+  "engine_version": "11.0.0",
   "sha256": {
     "development/quaclib/__init__.py": "f99b785e6334a47fc095d004116ef5e5319598a015a1ec8557659fb298d23072",
     "development/quaclib/__main__.py": "bd4f044eea142e55e401fc93878dd1ce337475495f14e9b2dd8bddd4aaa4b9f4",
     "development/quaclib/astrometry.py": "cb9db053f8d285ba7067f5d33fba397e10e9e7e5d851790485150b95ae6ddb8e",
     "development/quaclib/catalogs.py": "b0215a8dd78334075ca921e4152cc20223bf0fed2e60d15e91c219dda613dcd9",
-    "development/quaclib/cli.py": "4add3fc9b516706042efe87cd9f0465eaa6f28634467f25e11d5647baffa58ca",
-    "development/quaclib/definitions.py": "c4b77b367a0bdcfcba7e904a935136e21b5f450c372f7028b60f2db32db343f1",
+    "development/quaclib/cli.py": "acff8ba41ff3bd67ec23da2f0e076f70de78f4114bc718598e4b15df8124f948",
+    "development/quaclib/definitions.py": "288a588654f5c1ed20077807bf9304ed3512c1c0f92a6895b0846d2bf161c422",
     "development/quaclib/detection.py": "4586c2076fe542629a4827bf0a7615262f20a4954f98f2e9f647573e4f20a156",
     "development/quaclib/geometry.py": "c13575781714071d0393ff66c7835f971e4d613ab4e56af6431527994c08cbc6",
     "development/quaclib/images.py": "c462797731bc7784dfcd5c97c8203697ee8c84358a70597dc97bada8c6e8c6e4",
@@ -15,10 +15,10 @@
     "development/quaclib/matching_scamp.py": "4ae3e3f5a1f98ac91a1094219f6959172fd599f6052ac83222fb7981e0db8d33",
     "development/quaclib/matching_triangle.py": "85d4fbcab7c08951dd0b0a1112b65d953fe8584940f17193bffa0199741d764d",
     "development/quaclib/output.py": "06c79464c55d2e575f3c678d611efc71cd3aedb24114ab3ab849edf4c3e3983c",
-    "development/quaclib/pipeline.py": "69130c84d6958c7752b258d40c1cf3a297f02d68d81963769d59af220757a375",
+    "development/quaclib/pipeline.py": "1bce019c1e6621ce378f3e43950e5e76671b7d4852f609c48b70358c02db56b0",
     "development/quaclib/plotting.py": "22d7174461026f38ac43ab8851247b7fcc4ab37a871ba8c9af13d871fbbb4cc9",
     "development/tools/build_standalone.py": "b927617704eb2cdceb66162836930e2883365e8b0a281a51117a7ab5323aa806",
-    "quac.py": "efa79dbc5bb5b70097d67238c5baab7cf587342f71966bd6c6b635b2fc617245",
+    "quac.py": "92e977cb76504367b4fa2202c31cba2620da246731b27e4755fc579c4353ff90",
     "requirements.txt": "904488ee0c60ceb7cf3aae6e1ddbfcc4935fa554d90da73e181612120a29ba5a"
   }
 }

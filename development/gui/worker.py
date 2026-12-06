@@ -13,7 +13,7 @@ from astropy import units as u
 from astropy.io import fits
 from astropy.wcs import WCS
 
-from development.quaclib import catalogs, cli, pipeline
+from development.quaclib import catalogs, cli
 from development.quaclib.images import exposure_time, frames_in
 from .options import Options
 
@@ -66,12 +66,12 @@ def preview(request: dict) -> dict:
     return {'status': 0, 'positions': np.column_stack((x[good], y[good])).tolist(), 'label': reference.label}
 
 
-# Collect output paths at the existing CLI boundary and suppress external viewers only inside this worker.
+# Collect published paths through the solve status while using the existing CLI validation.
 def solve(request: dict) -> dict:
     options = Options(**request['options'])
     argv = options.argv(Path(request['image']))
-    published, result = [], {'output': None, 'plots': []}
-    original_solve, original_open = cli.solve, pipeline.open_diagnostic
+    result = {'output': None, 'plots': []}
+    original_solve = cli.solve
 
     # Delegate the complete save/failure/validation workflow to the original engine function.
     def record(*args, **kwargs):
@@ -80,21 +80,18 @@ def solve(request: dict) -> dict:
         status = kwargs.get('status')
         if status is not None:
             result['solved'], result['selected'] = status.solved, status.selected
+            result['plots'] = [str(plot.resolve()) for plot in status.diagnostic_paths]
         return path
 
-    # Publication invokes this hook only after FITS/PNG files are ready; GUI renders them itself.
-    def diagnostic(path):
-        published.append(str(path.resolve()))
-
-    cli.solve, pipeline.open_diagnostic = record, diagnostic
+    # Keep the CLI's exit handling while routing completed diagnostics to the GUI.
+    cli.solve = record
     try:
         try:
             result['status'] = cli.main(argv)
         except SystemExit as error:
             result['status'] = int(error.code or 0)
     finally:
-        cli.solve, pipeline.open_diagnostic = original_solve, original_open
-    result['plots'] = published
+        cli.solve = original_solve
     return result
 
 

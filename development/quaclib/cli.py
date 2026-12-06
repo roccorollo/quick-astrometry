@@ -70,12 +70,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('-m', '--mag', type=float, nargs='+', metavar='MAG',
                         help='faint limit MAG with catalogue-specific bright cut, or explicit bright/faint range: -m 15 22')
     parser.add_argument('--refresh-catalog', action='store_true', help='query Gaia again instead of reading the local cache')
+    # Separate diagnostic output from launching an external application.
     parser.add_argument('-p', '--plot', action='store_true',
-                        help='save diagnostic PNGs and try opening each in the system default viewer; long cubes use pages of up to six')
+                        help='save diagnostic PNGs; long cubes use pages of up to six')
+    parser.add_argument('-g', '--graphics', action='store_true',
+                        help='open saved diagnostic PNGs in the system default viewer; implies --plot')
     parser.add_argument('-o', '--output', help='output FITS path (default: INPUT[_qN]_astro.fits, or INPUT[_qN]_resampled.fits with --resample)')
     parser.add_argument('--overwrite', action='store_true', help='replace existing output file')
     parser.add_argument('-v', '--version', action='version', version=f'quac {VERSION}')
     args = parser.parse_args(argv)
+    # Opening diagnostics requires generating them during the solve.
+    args.plot = args.plot or args.graphics
     # Suppressed parser defaults distinguish omission from explicit values, including bare optional flags.
     apply_instrument_analysis(args)
     status = SolveStatus()

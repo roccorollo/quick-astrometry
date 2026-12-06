@@ -65,15 +65,18 @@ class CliOptionTests(unittest.TestCase):
                 self.assertEqual(solve.call_args.args[0].catalog, "ps1")
                 self.assertEqual(solve.call_args.args[0].scale, 0.25)
 
-    # Plotting and pixel scale must remain distinct for both option orders.
+    # Plotting, opening, the spatial grid and pixel scale must retain separate settings.
     def test_plot_short_alias_and_scale(self):
-        for flag in ("-p", "--plot"):
+        for flag in ("-p", "--plot", "-g", "--graphics"):
             for options in ([flag, "-ps", "0.25"], ["-ps", "0.25", flag]):
                 with self.subTest(options=options), patch.object(qac, "solve", return_value="out.fits") as solve:
                     with contextlib.redirect_stdout(io.StringIO()):
-                        self.assertEqual(qac.main(["image.fits", *options]), 0)
-                    self.assertTrue(solve.call_args.args[0].plot)
-                    self.assertEqual(solve.call_args.args[0].scale, .25)
+                        self.assertEqual(qac.main(["image.fits", "--grid", "4", *options]), 0)
+                    args = solve.call_args.args[0]
+                    self.assertTrue(args.plot)
+                    self.assertEqual(args.graphics, flag in ("-g", "--graphics"))
+                    self.assertEqual(args.grid, 4)
+                    self.assertEqual(args.scale, .25)
 
     # Distinguish the estimated default, explicit legacy retry, and fixed widths.
     def test_fwhm_default_and_explicit_values(self):

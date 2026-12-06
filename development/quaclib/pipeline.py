@@ -537,6 +537,8 @@ def solve_frame(hdul: fits.HDUList, frame: Frame, args: argparse.Namespace,
 # Attempt selected frames independently and publish complete or partial output bundles.
 def solve(args: argparse.Namespace, *, status: SolveStatus | None = None) -> Path:
     status = SolveStatus() if status is None else status
+    # Clear previous diagnostics if the caller reuses the status object.
+    status.diagnostic_paths = ()
     path = Path(args.image)
     if not path.is_file():
         raise QACError(f"Input file does not exist: {path}")
@@ -699,10 +701,12 @@ def solve(args: argparse.Namespace, *, status: SolveStatus | None = None) -> Pat
         finally:
             for staged in staged_outputs.values():
                 staged.unlink(missing_ok=True)
-        # Announce plots only after all requested output files have been published.
-        for plot in plot_pages:
+        # Report diagnostics after publication so callers only receive complete output bundles.
+        status.diagnostic_paths = tuple(plot_pages)
+        for plot in status.diagnostic_paths:
             print(f'DIAGNOSTIC PNG: {plot}', flush=True)
-        # Only published PNGs reach the default viewer, including every page of a partial result.
-        for plot in plot_pages:
-            open_diagnostic(plot)
+        # Open the published pages only if the caller requested an external viewer.
+        if getattr(args, 'graphics', False):
+            for plot in status.diagnostic_paths:
+                open_diagnostic(plot)
     return target

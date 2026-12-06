@@ -1,5 +1,9 @@
 # QUAC Goose changelog
 
+## 0.2.2 — 2026-12-06
+
+- Update to QUAC 11.0.0. Read saved PNG paths from the solve status to keep the Diagnostics tab working with the new plot and viewer options.
+
 ## 0.2.1 — 2026-11-24
 
 - Update to QUAC 10.5.0 so UCAC5 astrometry and catalogue previews can recover through IRSA when VizieR fails or returns no stars.

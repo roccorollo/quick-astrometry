@@ -260,7 +260,7 @@ def test_render_failure_leaves_no_partial_outputs(tmp_path, monkeypatch):
 
     monkeypatch.setattr(qac, 'diagnostic_figure', fail_render)
     with pytest.raises(SystemExit) as error:
-        qac.main([str(path), '--catalog', str(catalog), '--plot'])
+        qac.main([str(path), '--catalog', str(catalog), '-g'])
     assert error.value.code == 2
     assert not (tmp_path/'field_astro.fits').exists()
     assert not (tmp_path/'field_astro.png').exists()

@@ -1,5 +1,10 @@
 # QUAC Goose validation
 
+## 0.2.2 — 2026-12-06
+
+- Engine: QUAC 11.0.0. The canonical engine files and generated standalone script match the main workspace.
+- On Python 3.10 and 3.12, each headless run passed 53 GUI and CLI viewer tests. The GUI displayed published diagnostics after a real offline astrometric solve on a synthetic FITS image. Viewer launch behavior was tested with simulated system openers.
+
 ## 0.2.1 — 2026-11-24
 
 - QUAC 10.5.0 engine modules and standalone bytes match the main checkout. Both supported Python environments passed package dependency, syntax and generation checks.

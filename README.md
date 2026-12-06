@@ -1,6 +1,6 @@
-# QUAC Goose 0.2.1
+# QUAC Goose 0.2.2
 
-QUAC Goose is an optional desktop interface to QUAC 10.5.0. It uses the shared astrometry engine and generated standalone `quac.py`.
+QUAC Goose is an optional desktop interface to QUAC 11.0.0. It uses the shared astrometry engine and generated standalone `quac.py`.
 
 ## Install and run
 
@@ -28,7 +28,7 @@ The GUI uses PySide6 and an embedded Matplotlib canvas. Its optional requirement
 
 ## Architecture and development
 
-`quacgoose.py` launches `development/gui/`. The options adapter calls existing QUAC CLI validation and the complete original solve/save workflow. The child worker redirects only the engine's external-viewer hook so published PNGs appear inside the GUI; it does not replace detection, matching, WCS fitting or output policy. Provider constructors are reused for previews.
+`quacgoose.py` launches `development/gui/`. The options adapter calls existing QUAC CLI validation and the complete original solve/save workflow. The child worker requests saved PNGs with `-p` and uses the published paths from the engine's solve status to display them in the Diagnostics tab. Provider constructors are reused for previews.
 
 `requirements-gui.txt` is optional. Normal `python quac.py ...` requires no Qt and does not import GUI modules. Engine files are sealed in `development/gui/engine_baseline.json`; an intentional engine update should be accompanied by new equivalence/regression evidence and a reviewed baseline update.
 
@@ -43,7 +43,7 @@ The GUI builder reuses the engine release builder and adds the optional applicat
 Keep the normal standalone/modular regression checks under both Python 3.10 and 3.12.
 
 
-## QUAC 10.5.0 — command-line reference
+## QUAC 11.0.0 — command-line reference
 
 <p align="center">
   <img src="images/example_badpointing.png" 
@@ -244,7 +244,7 @@ Residuals are observed minus reference in arcseconds. Radial RMS is the square r
 
 Plots reuse accepted matches without another catalogue query or fit. PNG creation works without a graphical display. At least one frame must solve and all requested pages must render before publication; `--overwrite` covers every output, but replacing multiple files is not one filesystem transaction.
 
-After publication, QUAC tries to open each PNG using `xdg-open` (Linux), `open` (macOS), or the Windows file handler without waiting for the viewer to close. A graphical session and configured viewer are needed to see a window; opener failures leave saved files and calibration exit status intact.
+Use `-g/--graphics` to save and open the diagnostics. It implies `-p`. After publication, QUAC tries to open each PNG using `xdg-open` (Linux), `open` (macOS), or the Windows file handler without waiting for the viewer to close. A graphical session and configured viewer are needed to see a window; opener failures leave saved files and calibration exit status intact.
 
 ## Limits
 

@@ -211,7 +211,7 @@ def test_failed_only_page_renders_without_statistics(tmp_path, monkeypatch, fail
         return figure
 
     monkeypatch.setattr(qac, 'combined_diagnostic_figure', record)
-    assert qac.main([str(path), '-q', '--catalog', str(catalog), '-p']) == 1
+    assert qac.main([str(path), '-q', '--catalog', str(catalog), '-g']) == 1
     assert len(captured) == 1
     assert [call.args[0].name for call in qac.open_diagnostic.call_args_list] == [
         'mixed_astro_page1.png', 'mixed_astro_page2.png']

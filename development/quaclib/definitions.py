@@ -7,11 +7,12 @@ from astropy.time import Time
 from astropy.wcs import WCS, NoConvergence
 from dataclasses import dataclass, field
 from itertools import combinations, permutations
+from pathlib import Path
 from photutils.segmentation import SourceCatalog, detect_sources as segment_sources
 import numpy as np
 
 # Release identity and catalogue/matching defaults.
-VERSION = "10.5.0"
+VERSION = "11.0.0"
 # Share one angular reference size for automatic budgets and central seed regions.
 MATCHING_FIELD_ARCMIN = 20.0
 MIN_MATCHES = 8
@@ -257,9 +258,10 @@ class DiagnosticFrame:
     failure: str | None = None
 
 
-# Expose complete/partial run status without changing the solver's returned output path.
+# Expose run status and published diagnostics while keeping the solver's return value as the FITS path.
 @dataclass
 class SolveStatus:
     selected: int = 0
     solved: int = 0
     failures: dict[Frame, str] = field(default_factory=dict)
+    diagnostic_paths: tuple[Path, ...] = ()

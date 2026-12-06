@@ -60,9 +60,11 @@ def test_viewer_launch_error_is_nonfatal(tmp_path, monkeypatch, capsys, platform
     assert 'Could not open diagnostic' in capsys.readouterr().err
 
 
-# Only -p requests a viewer; missing desktop support must leave real saved products usable.
-@pytest.mark.parametrize('plot', [False, True])
-def test_cli_opens_saved_png_without_changing_success(tmp_path, monkeypatch, capsys, plot):
+# Check diagnostic publication and viewer launch independently, including implied plotting.
+@pytest.mark.parametrize('flags, saves, opens', [
+    ([], False, False), (['-p'], True, False), (['-g'], True, True),
+])
+def test_cli_opens_saved_png_without_changing_success(tmp_path, monkeypatch, capsys, flags, saves, opens):
     image, _, guess, catalog = sample(tmp_path)
     path = tmp_path/'field.fits'
     fits.PrimaryHDU(image, header=guess.to_header()).writeto(path)
@@ -77,6 +79,8 @@ def test_cli_opens_saved_png_without_changing_success(tmp_path, monkeypatch, cap
         open_diagnostic(product)
 
     monkeypatch.setattr(qac, 'open_diagnostic', record)
-    assert qac.main([str(path), '--catalog', str(catalog)]+(['-p'] if plot else [])) == 0
-    assert calls == ([tmp_path/'field_astro.png'] if plot else [])
-    assert ('no supported system opener' in capsys.readouterr().err) is plot
+    assert qac.main([str(path), '--catalog', str(catalog), *flags]) == 0
+    assert (tmp_path/'field_astro.fits').is_file()
+    assert (tmp_path/'field_astro.png').is_file() is saves
+    assert calls == ([tmp_path/'field_astro.png'] if opens else [])
+    assert ('no supported system opener' in capsys.readouterr().err) is opens

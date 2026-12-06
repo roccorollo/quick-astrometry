@@ -205,7 +205,7 @@ def test_long_cube_pages_include_all_frames(tmp_path, monkeypatch):
         opened.append(product.name)
 
     monkeypatch.setattr(qac, 'open_diagnostic', record_open)
-    assert qac.main([str(path), '-q', '--catalog', str(catalog), '-p']) == 0
+    assert qac.main([str(path), '-q', '--catalog', str(catalog), '-p', '-g']) == 0
     assert opened == ['stack_astro_page1.png', 'stack_astro_page2.png']
     assert captured == [[1, 2, 3, 4, 5, 6]]
     assert len(single_titles) == 1 and 'q7' in single_titles[0] and 'page 2/2' in single_titles[0]
