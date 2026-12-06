@@ -1,0 +1,24 @@
+{
+  "engine_version": "10.5.0",
+  "sha256": {
+    "development/quaclib/__init__.py": "f99b785e6334a47fc095d004116ef5e5319598a015a1ec8557659fb298d23072",
+    "development/quaclib/__main__.py": "bd4f044eea142e55e401fc93878dd1ce337475495f14e9b2dd8bddd4aaa4b9f4",
+    "development/quaclib/astrometry.py": "cb9db053f8d285ba7067f5d33fba397e10e9e7e5d851790485150b95ae6ddb8e",
+    "development/quaclib/catalogs.py": "b0215a8dd78334075ca921e4152cc20223bf0fed2e60d15e91c219dda613dcd9",
+    "development/quaclib/cli.py": "4add3fc9b516706042efe87cd9f0465eaa6f28634467f25e11d5647baffa58ca",
+    "development/quaclib/definitions.py": "c4b77b367a0bdcfcba7e904a935136e21b5f450c372f7028b60f2db32db343f1",
+    "development/quaclib/detection.py": "4586c2076fe542629a4827bf0a7615262f20a4954f98f2e9f647573e4f20a156",
+    "development/quaclib/geometry.py": "c13575781714071d0393ff66c7835f971e4d613ab4e56af6431527994c08cbc6",
+    "development/quaclib/images.py": "c462797731bc7784dfcd5c97c8203697ee8c84358a70597dc97bada8c6e8c6e4",
+    "development/quaclib/matching_common.py": "85fb9cd2284fa2a3916ba09b18a925d8df2d928d064e18721f8836e9e7f4684e",
+    "development/quaclib/matching_pair.py": "0f1010583d27129e568c8c9b3831700b29e684faa87b70962dab92174608aef9",
+    "development/quaclib/matching_scamp.py": "4ae3e3f5a1f98ac91a1094219f6959172fd599f6052ac83222fb7981e0db8d33",
+    "development/quaclib/matching_triangle.py": "85d4fbcab7c08951dd0b0a1112b65d953fe8584940f17193bffa0199741d764d",
+    "development/quaclib/output.py": "06c79464c55d2e575f3c678d611efc71cd3aedb24114ab3ab849edf4c3e3983c",
+    "development/quaclib/pipeline.py": "69130c84d6958c7752b258d40c1cf3a297f02d68d81963769d59af220757a375",
+    "development/quaclib/plotting.py": "22d7174461026f38ac43ab8851247b7fcc4ab37a871ba8c9af13d871fbbb4cc9",
+    "development/tools/build_standalone.py": "b927617704eb2cdceb66162836930e2883365e8b0a281a51117a7ab5323aa806",
+    "quac.py": "efa79dbc5bb5b70097d67238c5baab7cf587342f71966bd6c6b635b2fc617245",
+    "requirements.txt": "904488ee0c60ceb7cf3aae6e1ddbfcc4935fa554d90da73e181612120a29ba5a"
+  }
+}

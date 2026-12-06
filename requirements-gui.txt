@@ -1,0 +1,3 @@
+-r requirements.txt
+# Keep the optional GUI on the tested Qt line; Windows validation is still pending.
+PySide6>=6.11.2,<6.12

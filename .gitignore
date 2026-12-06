@@ -1,0 +1,6 @@
+# Runtime caches and locally generated distributions are not source files.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+quacgoose-v*/
+quacgoose-v*.zip

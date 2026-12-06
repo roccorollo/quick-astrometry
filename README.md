@@ -1,4 +1,49 @@
-# QUAC v10.2.0 — Quick Astrometry for FITS Images
+# QUAC Goose 0.2.1
+
+QUAC Goose is an optional desktop interface to QUAC 10.5.0. It uses the shared astrometry engine and generated standalone `quac.py`.
+
+## Install and run
+
+Use Python 3.10 or newer from the GUI checkout or release folder:
+
+```bash
+python -m pip install -r requirements-gui.txt
+python quacgoose.py
+python quacgoose.py image.fits
+```
+
+The GUI uses PySide6 and an embedded Matplotlib canvas. Its optional requirements retain the Qt 6.11 line. Windows 10 and 11 are the intended desktop targets; native Windows validation has not yet been performed. Headless Linux tests do not establish Windows reliability. This is a Python application, not a bundled Windows installer.
+
+## Use
+
+- **Open** loads FITS images, multi-extension images or 3-D cubes. Bottom-right arrows change the displayed frame. The solve selection stays **All** until a frame number or EXTNAME is entered, or **Use displayed frame** is pressed.
+- Click the **Field** tab to read RA/Dec when a usable celestial WCS exists, plus FITS **1-based** X/Y. Header WCS is marked unverified until a frame has a solved status. Other frames show pixel coordinates. Mouse-wheel zoom follows the cursor; **Fit view** restores the full field.
+- Purple circles are **catalogue preview objects**, not final-fit membership or weights. Previews use existing providers and defaults, observing-date propagation where supported, and the displayed header WCS. Catalogue requests run independently of the window. A failed preview does not prevent GO. The status distinguishes missing usable WCS from DNS/query failures; full query errors appear in the run log.
+- **Auto** binning omits the CLI option, retaining the engine's defaults (2, or 4 for SIFAPSOFT). Entering 1 explicitly selects native pixels. Instrument and survey values use the engine's supported options.
+- **Distortion defaults to None and Resample is initially unchecked**, giving ordinary TAN calibration. Flip, distortion and resampling controls are grouped under **Advanced options**. Enabling Resample selects degree-2 SIP if needed; distortion fitting needs sufficient matched stars and spatial coverage.
+- **GO** runs the original QUAC CLI pipeline in an isolated worker. Outputs are saved beside the input using the normal `_astro`, `_resampled` and optional `_qN` conventions. Existing products require an overwrite decision; input pixels/files are never replaced.
+- Successful or partial runs load the published FITS output, show the actual engine PNG in **Diagnostics**, and switch to that tab. The PNG has wheel zoom and drag-to-pan; click-to-coordinate readout belongs to **Field**. A page selector handles long multi-frame diagnostics. **Show original** returns to the input; another GO always uses the original input rather than recalibrating the displayed output.
+- **Stop current run** stops only the worker. Already published products remain. Closing during a run asks first. An abruptly stopped process may leave engine staging `.tmp` files; these are not calibrated output files.
+- **Remember instrument/options** stores only **instrument, pixel scale, binning, flip and survey**, in the current user's Qt settings. Coordinates, bad-pointing selection, distortion/resampling, magnitude limits, local-catalogue paths, input paths and frame selection are not remembered. Unchecking clears stored preferences.
+
+## Architecture and development
+
+`quacgoose.py` launches `development/gui/`. The options adapter calls existing QUAC CLI validation and the complete original solve/save workflow. The child worker redirects only the engine's external-viewer hook so published PNGs appear inside the GUI; it does not replace detection, matching, WCS fitting or output policy. Provider constructors are reused for previews.
+
+`requirements-gui.txt` is optional. Normal `python quac.py ...` requires no Qt and does not import GUI modules. Engine files are sealed in `development/gui/engine_baseline.json`; an intentional engine update should be accompanied by new equivalence/regression evidence and a reviewed baseline update.
+
+```bash
+python development/tools/build_standalone.py --check
+python development/gui/build_release.py --destination dist
+QT_QPA_PLATFORM=offscreen python -m pytest development/tests/test_gui_options.py development/tests/test_gui_app.py
+```
+
+The GUI has its own version in `development/gui/__init__.py` and release history in `GUI_CHANGELOG.md`.
+The GUI builder reuses the engine release builder and adds the optional application; it excludes Git metadata, historical observations, caches.
+Keep the normal standalone/modular regression checks under both Python 3.10 and 3.12.
+
+
+## QUAC 10.5.0 — command-line reference
 
 <p align="center">
   <img src="images/example_badpointing.png" 
@@ -44,13 +89,15 @@ Terminal and plot reports show the solved image centre in HMS/DMS and field widt
 Plots use DejaVu Sans at 9, 13 and 15 points. The filename is emphasized over the QUAC heading; centre/FOV text uses the same size as the solution summary.
 The header places image information on the left and solution metadata on the right. Single-frame plots use a wider field and side-by-side residual graphs; multi-frame plots retain per-panel centre/FOV labels and the per-frame quality table.
 
-QUAC uses the same stellar FWHM procedure on native and binned images. Background boxes target 256 working pixels, shrinking on small images. A single segmentation supplies region areas; a rough width population sets the minimum candidate area, while smaller regions remain possible neighbours. Isolated candidates receive an elliptical-Gaussian fit after a separate local sky-plane estimate, using an analytical Jacobian. Up to 80 bright candidates are fitted; at least 12 accepted profiles are required. Isolation is checked against both preliminary and fitted widths, and cutouts can enlarge once when necessary. The image-derived width range is bounded by a 100-working-pixel safety limit and image size. See [source analysis](SOURCE_ANALYSIS.md) for assumptions and safeguards.
+QUAC uses the same stellar FWHM procedure on native and binned images. Background boxes target 256 working pixels, shrinking on small images. A single segmentation supplies region areas; a rough width population sets the minimum candidate area, while smaller regions remain possible neighbours. Isolated candidates receive an elliptical-Gaussian fit after a separate local sky-plane estimate, using an analytical Jacobian. Up to 80 bright candidates are fitted; at least 12 accepted profiles are required. Isolation is checked against both preliminary and fitted widths, and cutouts can enlarge once when necessary. The image-derived width range is bounded by a 100-working-pixel safety limit and image size.
 
 This is an approximate Gaussian width, not a precision PSF/seeing measurement. Non-Gaussian profiles, correlated noise and unresolved blends can affect it. QUAC tries 5 then 15 then 35 original-image pixels when estimation or matching fails. `--fwhm PIXELS` fixes the guess; `--nofwhm` skips estimation and tries 5 then 15 then 35. Bare `--fwhm` selects the default automatic mode and should follow the image path. Each guess is detected at most once per frame. Estimation requires no angular pixel scale and does not change orientation or catalogue radius.
 
 `--binning [FACTOR]` averages complete square blocks for source analysis. Omitted or bare selects **2**; `--binning 1` uses native pixels, and larger factors are available for oversampled images. Positions are mapped back to original pixel centres; `-ps`, explicit `--fwhm`, reported FWHM and WCS remain in original-image units. The original FITS pixels are retained unless `--resample` is selected. Incomplete bottom/right blocks are excluded from detection, and a block containing non-finite pixels remains invalid. At least 24 reduced pixels per side are required. Averaging can blend close stars or undersample narrow profiles; use 1 for those cases.
 
-`-nd N` / `--number-detections N` sets the initial-matching detection budget (minimum 8), overriding the defaults of 80, or 200 for Pan-STARRS/AllWISE. Refinement retains up to `max(200, N)` detections. Catalogue queries, reference brightness groups and pair/triangle construction caps are unchanged; larger budgets cost more processing time.
+`-nd N` / `--number-detections N` overrides the automatic detection budget at every seed stage (minimum 8). Baselines are Gaia/AllWISE **100**, Pan-STARRS **150**, and other catalogues **80**. For shorter field side `L > 20 arcmin`, the full-field budget is `max(baseline, 100 * floor((baseline / 100) * (L / 20)^2))`; retain up to `max(200, budget)` detections for refinement. This uses the initial WCS field size and the shorter side, not rectangular area.
+
+Large fields first seed within a central **20′ × 20′** region, doubling the region after failure and finally trying the full image. Regional budgets follow the same rule; explicit `-nd` overrides them. Only seed selection is restricted: all retained detections and fetched references remain available to the existing full-field fit. Large-field acceptance requires matches spanning at least half of both image axes and at least three quadrants, followed by the existing held-out validation. Distortion fitting retains its stricter checks. The seed-region sequence is repeated within each permitted pointing window and matcher; `--bad` still exhausts pair windows before triangle. Pair/triangle construction caps and catalogue-query limits remain unchanged.
 
 `--grid [N]` selects bright detections across **N×N** source-analysis image cells (2–19; bare: **3×3**). Each round takes the brightest remaining star per occupied cell, redistributing unused places from sparse cells. Selection and ordering are cached per FWHM and preserved when mapping binned positions to original pixels; matching, refinement and plots reuse this sample. This can improve spatial coverage for distortion fitting, but cannot fill empty cells or guarantee a reliable distortion model. It is opt-in and does not change catalogue windows. Combining it with `--bad` is allowed but prints **WARNING: COMBINATION NOT TESTED**.
 
@@ -97,7 +144,7 @@ Pointing reports and annotations retain the original explicit `-c` coordinates. 
 
 `--match pair` and `--match triangle` run only the selected strategy. Pair uses translation voting and stellar pairs. Triangle compares side-length ratios from the first 25 selected stars plus local-neighbour triangles. Selection follows brightness unless `--grid` is requested. Both retain shared refinement, TAN/SIP fitting, clipping, validation and flip handling.
 
-SCAMP is retained internally for research, tests and independent comparisons, but `--match scamp`, `--scamp-sources` and `--scamp-references` are disabled. Its [method and benchmark records](SCAMP_MATCHING.md) remain available.
+SCAMP is retained internally for research, tests and independent comparisons, but `--match scamp`, `--scamp-sources` and `--scamp-references` are disabled.
 
 `-c/--coordinates RA DEC` overrides the approximate field centre. Plain numbers are degrees; sexagesimal RA uses hours and Dec uses degrees. `-ps/--pixel-scale` (also `--scale`) is the initial scale in arcseconds per pixel. Matching refines this scale. Without `-ps` or an instrument preset, a header WCS or `PIXSCALE`/`SECPIX` can supply it; otherwise QUAC assumes **0.2 arcsec/pixel**, prints a prominent warning, and searches a wider scale range. Give `-ps` when you know the scale. An approximate centre is always needed.
 
@@ -133,19 +180,21 @@ The default catalogue is Gaia DR3 in RP with **12 ≤ RP < 20**. `-s/--survey` (
 
 AllWISE `-b` accepts W1/W2/W3/W4, with default ranges of 8–16, 7–15, 4–11, and 0–8 respectively. UCAC5 `-b` accepts G/R/J/H/Ks; its default bright limit is 8 in all bands, with faint limits of 16, 16, 15.8, 15.1, and 14.3. Gaia G/BP/RP, Pan-STARRS g/r/i/z/y, and 2MASS J/H/Ks band selection is unchanged; `K` is also accepted for `Ks`.
 
+Gaia DR3 tries [ARI Heidelberg](https://gaia.ari.uni-heidelberg.de/tap.html) if ESA fails. 2MASS, AllWISE and UCAC5 try the configured VizieR server, then Harvard and Japan on query failure. All three can fall back to [IRSA](https://irsa.ipac.caltech.edu/docs/program_interface/TAP.html) if those queries fail. For UCAC5, an empty VizieR result also goes directly to IRSA. Catalogue releases, magnitude limits, quality cuts and row limits are preserved. Each fallback is reported in the terminal.
+
 AllWISE queries [VizieR II/328/allwise](https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/II/328?format=html&tex=true). It uses the recommended stationary `RAJ2000`/`DEJ2000` positions, not the motion-fit positions. Astrometric references require quality A in W1 and the selected band, no flagged artifacts or saturated pixels in those bands, no extended-source flag, one fitted component, no active deblending, and a finite error-ellipse semi-major axis of at most 0.3 arcsec. The [AllWISE apparent motions mix proper motion and parallax](https://irsa.ipac.caltech.edu/data/WISE/docs/release/AllWISE/expsup/sec2_1.html), so QUAC does not propagate them to the observing date. Optical/infrared source differences, blending, and uncorrected stellar motion can limit agreement with an optical image.
 
 UCAC5 queries [VizieR I/340/ucac5](https://cdsarc.cds.unistra.fr/viz-bin/ReadMe/I/340?format=html&tex=true), using its Gaia DR1 `RAgaia`/`DEgaia` positions at J2015.0 and `pmRA`/`pmDE` in mas/year (`pmRA` includes cos(Dec)). These differ from the older UCAC-epoch positions. With `DATE-OBS` or `MJD-OBS`, QUAC propagates usable proper motions and rejects rows with missing motions. Without a date it keeps J2015.0 positions and prints a warning. Formal Gaia coordinate errors must be finite and at most 300 mas per axis; proper-motion errors must be finite and at most 10 mas/year per axis. Missing-photometry placeholders 0 and 30 in R/J/H/Ks are rejected. These are quality cuts, not a full propagated covariance or fit weights; parallax and unmodeled systematics remain limitations.
 
 GSC 3.3 queries the [MAST Guide Star Catalog service](https://outerspace.stsci.edu/spaces/MASTDATA/pages/176435487/Catalog+Access) with `CATALOG=GSC33` and accepts only rows classified as stars (`classification=0`) with finite coordinates and `mag`. The default cut is **12 ≤ mag < 20**; `-m` changes it. The service's `mag` is a preferred magnitude from potentially different passbands, so brightness ordering and cuts are approximate across sources; `-b` is unavailable. When an observation date exists, QUAC requests coordinates at that epoch from MAST. QUAC requests GSC33 explicitly, checks the CSV count and columns, and rejects responses that name a different GSC release. Queries reaching the 10,000-row cap are rejected; use `-m` or `-r` to narrow them.
 
-AllWISE, UCAC5, and 2MASS share VizieR transport and reject responses reaching the 10,000-row limit. Narrow `-m` or `-r` for dense fields. Cone searches select sources at their catalogue positions before any epoch propagation; very high proper-motion sources can cross a cone boundary between epochs.
+AllWISE, UCAC5, and 2MASS share VizieR and IRSA transports and reject responses reaching the 10,000-row limit. Narrow `-m` or `-r` for dense fields. Cone searches select sources at their catalogue positions before any epoch propagation; very high proper-motion sources can cross a cone boundary between epochs.
 
 Pan-STARRS queries the [MAST DR2 mean catalogue](https://catalogs.mast.stsci.edu/docs/panstarrs.html) using `raMean`/`decMean` positions corrected against [Gaia EDR3](https://archive.stsci.edu/contents/newsletters/july-2022/updated-astrometry-for-the-pan-starrs1-catalog). It accepts sources with the corrected-astrometry flag, at least three detections, the GOOD quality bit and no extended-source bit, band coverage, and suitable photometric and positional errors. The current limits are band `QfPerfect ≥ 0.85`, mean PSF magnitude error ≤ 0.3 mag, and each mean coordinate error ≤ 0.3 arcsec. With `DATE-OBS` or `MJD-OBS`, reliable [Pan-STARRS proper motions](https://outerspace.stsci.edu/spaces/PANSTARRS/pages/298812412/PS1%2BObjectThin%2Btable%2Bfields) are propagated from `epochMean` (MJD); `pmra` and `pmdec` are in mas/year, with `pmra` interpreted as μRA cos(Dec). QUAC requires the PM flag, no bad-PM flag, errors ≤ 2 mas/year on each axis, and propagation uncertainty ≤ 0.1 arcsec. Sources lacking a usable motion or observation date retain `raMean`/`decMean`.
 
 At r≈22, some Pan-STARRS detections exist only in the [stack catalogue](https://catalogs.mast.stsci.edu/docs/panstarrs.html). Their `raStack`/`decStack` positions do not have the same Gaia EDR3 correction and can have larger systematic errors than corrected mean positions; several faint stack rows also have missing point-source diagnostics. QUAC deliberately excludes stack-only and uncorrected mean sources, so `-m 15 22` is a magnitude *ceiling*, not a promise of complete reference coverage to r=22. A future stack-only mode would need separate uncertainty weighting and validation against corrected mean stars; it cannot be pooled into the current fit as equally precise references.
 
-Gaia initially queries to magnitude 18.5 and extends to 20 for sparse or weak matches. Dense automatic queries narrow the faint limit to avoid the archive's 2,000-row synchronous cap; an explicit range that reaches the cap produces an error. QUAC matches the brightest catalogue stars first, then tries progressively fainter groups and refits using all accepted matches. Initial matching considers up to 200 image detections for Pan-STARRS/AllWISE and 80 for other catalogues, allowing counterparts below unrelated bright detections. These are heuristic search budgets, not limits on final matched-star counts. Gaia results are cached in `~/.cache/qac` (or `$XDG_CACHE_HOME/qac`); `--refresh-catalog` bypasses that cache and affects only Gaia. The other remote catalogues retain their existing Astroquery/service cache behavior and per-run reuse; UCAC5 reused positions are keyed by observation date. Gaia proper motions are propagated from J2016.0 to `DATE-OBS` or `MJD-OBS` when available. AllWISE, 2MASS, and local positions are not propagated.
+Gaia initially queries to magnitude 18.5 and extends to 20 for sparse or weak matches. Dense automatic queries narrow the faint limit to avoid the archive's 2,000-row synchronous cap; an explicit range that reaches the cap produces an error. QUAC matches the brightest catalogue stars first, then tries progressively fainter groups and refits using all accepted matches. Initial matching uses the catalogue-specific, field-scaled detection budgets described above, allowing counterparts below unrelated bright detections. These are heuristic search budgets, not limits on final matched-star counts. Gaia results are cached in `~/.cache/qac` (or `$XDG_CACHE_HOME/qac`); `--refresh-catalog` bypasses that cache and affects only Gaia. The other remote catalogues retain their existing Astroquery/service cache behavior and per-run reuse; UCAC5 reused positions are keyed by observation date. Gaia proper motions are propagated from J2016.0 to `DATE-OBS` or `MJD-OBS` when available. AllWISE, 2MASS, and local positions are not propagated.
 
 A local text catalogue contains `RA DEC [MAG]` on each line, separated by spaces or commas. A `RA DEC` header and `#` comments are allowed. Coordinates may be decimal degrees or colon-separated sexagesimal (RA in hours). Synthetic example coordinates:
 
